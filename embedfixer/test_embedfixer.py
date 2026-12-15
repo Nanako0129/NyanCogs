@@ -60,7 +60,7 @@ class ProviderInventoryTests(unittest.TestCase):
             DomainId.BILIBILI: ([17, 18, 22], 17, True, "https://bilibili.com/video/a"),
             DomainId.BILIBILI_OPUS: ([36], 36, True, "https://bilibili.com/opus/1"),
             DomainId.TUMBLR: ([19], 19, True, "https://tumblr.com/a/1"),
-            DomainId.THREADS: ([20, 21, 33], 20, True, "https://threads.net/@a/post/b"),
+            DomainId.THREADS: ([20, 21, 33, 42], 42, True, "https://threads.net/@a/post/b"),
             DomainId.PTT: ([24], 24, True, "https://ptt.cc/bbs/a/M.1.A.A.html"),
             DomainId.DEVIANTART: ([32], 32, True, "https://deviantart.com/a/art/b-1"),
             DomainId.PINTEREST: ([38], 38, True, "https://pinterest.com/pin/1"),
@@ -93,6 +93,14 @@ class ProviderInventoryTests(unittest.TestCase):
         self.assertEqual(
             apply_fix("https://threads.net/share/v/abc", append, DomainId.THREADS),
             "https://fixembed.app/embed?url=https://threads.net/share/v/abc",
+        )
+        self.assertEqual(
+            apply_fix("https://www.threads.com/@a/post/b", threads.get_fix_method(42), DomainId.THREADS),
+            "https://fzthreads.com/@a/post/b",
+        )
+        self.assertEqual(
+            apply_fix("https://threads.net/@a/post/b", threads.get_fix_method(20), DomainId.THREADS),
+            "https://fixthreads.seria.moe/@a/post/b",
         )
         facebook = next(d for d in DOMAINS if d.id == DomainId.FACEBOOK)
         append = facebook.get_fix_method(15)
@@ -562,7 +570,7 @@ class TransactionTests(unittest.TestCase):
             self.assertEqual(len(channel.sent), 1)
             replacement = channel.sent[0]
             self.assertIn(
-                "https://fixthreads.seria.moe/@omgnowihavefish/post/Db9vXy_GujS",
+                "https://fzthreads.com/@omgnowihavefish/post/Db9vXy_GujS",
                 replacement.content,
             )
             self.assertNotIn("xmt", replacement.content)
@@ -622,7 +630,7 @@ class TransactionTests(unittest.TestCase):
             await cog.on_message(source)
             self.assertEqual(
                 [message.embeds[0].url for message in channel.sent],
-                ["https://fixthreads.seria.moe/share/abc"],
+                ["https://fzthreads.com/share/abc"],
             )
             self.assertEqual(source.edits, [{"suppress": True}])
             self.assertTrue(
@@ -660,9 +668,9 @@ class TransactionTests(unittest.TestCase):
             self.assertEqual(
                 [message.embeds[0].url for message in channel.sent],
                 [
-                    "https://fixthreads.seria.moe/@alice/post/1",
+                    "https://fzthreads.com/@alice/post/1",
                     "https://bskx.app/profile/alice/post/1",
-                    "https://fixthreads.seria.moe/share/b",
+                    "https://fzthreads.com/share/b",
                 ],
             )
             self.assertEqual(source.edits, [{"suppress": True}])
@@ -691,7 +699,7 @@ class TransactionTests(unittest.TestCase):
             self.assertEqual(
                 [message.embeds[0].url for message in channel.sent],
                 [
-                    "https://fixthreads.seria.moe/@alice/post/1",
+                    "https://fzthreads.com/@alice/post/1",
                     "https://bskx.app/profile/alice/post/1",
                 ],
             )

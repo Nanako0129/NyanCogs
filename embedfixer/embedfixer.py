@@ -2957,7 +2957,8 @@ class EmbedFixer(commands.Cog):
                     canonical = resolutions[index]
                     if not isinstance(canonical, str):
                         # Threads intermittently answers 429 to the bot host's IPv4;
-                        # FixThreads resolves /share/ paths itself (measured 2026-10-28).
+                        # the default Threads provider resolves /share/ paths itself
+                        # (fzthreads measured 2026-12-15).
                         expanded_targets.append(target)
                         continue
                     fixed_url = apply_fix(canonical, target.method, DomainId.THREADS)
